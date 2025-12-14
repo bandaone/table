@@ -58,13 +58,32 @@ def upgrade() -> None:
         with open('hods.csv', mode='r', encoding='utf-8') as csvfile:
             reader = csv.DictReader(csvfile)
             for row in reader:
-                hods_to_insert.append({
-                    'username': row['username'],
-                    'password_hash': get_password_hash(row['password']),
-                    'role': 'hod',
-                    'department': row['department'].upper(),
-                    'is_active': True
-                })
+                username = (row.get('username') or '').strip()
+                password = (row.get('password') or '').strip()
+                role_csv = (row.get('role') or '').strip().lower()
+                department_csv = (row.get('department') or '').strip().upper() or None
+
+                if not username or not password:
+                    continue
+
+                # Allow specifying coordinator entries in the same CSV
+                if role_csv == 'coordinator':
+                    hods_to_insert.append({
+                        'username': username,
+                        'password_hash': get_password_hash(password),
+                        'role': 'coordinator',
+                        'department': None,
+                        'is_active': True
+                    })
+                else:
+                    # Default to HOD with department required
+                    hods_to_insert.append({
+                        'username': username,
+                        'password_hash': get_password_hash(password),
+                        'role': 'hod',
+                        'department': department_csv,
+                        'is_active': True
+                    })
         
         if hods_to_insert:
             op.bulk_insert(users_table, hods_to_insert)

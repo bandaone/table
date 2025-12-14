@@ -33,32 +33,26 @@ export const TimetableGeneration: React.FC = () => {
   const [confirmDialog, setConfirmDialog] = React.useState(false);
   const queryClient = useQueryClient();
 
-  // Get validation status
-  const { data: validationIssues = [] } = useQuery({
+  const { data: validationIssues = [] } = useQuery<Issue[]>({
     queryKey: ['validationIssues'],
     queryFn: () => apiService.timetable.getValidation(),
   });
 
-  // Get generation status
-  const { data: generationStatus = defaultTimetableStatus } = useQuery({
+  const { data: generationStatus = defaultTimetableStatus } = useQuery<TimetableStatus>({
     queryKey: ['timetableStatus'],
     queryFn: () => apiService.timetable.getStatus(),
-    refetchInterval: (data?: any) => (data?.status === 'running' ? 5000 : false),
+    refetchInterval: (query) => (query.state.data?.status === 'running' ? 5000 : false),
   });
 
-  // Generation mutation
   const generateMutation = useMutation({
     mutationFn: () => apiService.timetable.generate(),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['timetableStatus']
-      });
-    }
+      queryClient.invalidateQueries({ queryKey: ['timetableStatus'] });
+      queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === 'timetable' });
+    },
   });
 
-  const hasErrors = validationIssues.some(
-    (issue: Issue) => issue.severity === 'error'
-  );
+  const hasErrors = validationIssues.some((issue: Issue) => issue.severity === 'error');
 
   const handleGenerate = () => {
     if (hasErrors) {
@@ -69,28 +63,31 @@ export const TimetableGeneration: React.FC = () => {
   };
 
   return (
-    <Box>
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h5" gutterBottom>
+        Timetable Generation
+      </Typography>
+
       <Paper sx={{ p: 3, mb: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Typography variant="h6">Timetable Generation</Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="h6">Generate Timetable</Typography>
           <Button
             variant="contained"
             startIcon={<StartIcon />}
             onClick={handleGenerate}
-            disabled={generationStatus.status === 'running'}
+            disabled={generationStatus.status === 'running' || generateMutation.isPending}
           >
-            Generate Timetable
+            {generateMutation.isPending ? 'Starting…' : 'Generate Timetable'}
           </Button>
         </Box>
 
-        {/* Generation Status */}
-        {generationStatus.status === 'running' && (
+        {(generationStatus.status === 'running' || generateMutation.isPending) && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="body2" color="text.secondary" gutterBottom>
               Generation in progress...
             </Typography>
             <LinearProgress variant="indeterminate" />
-            {generationStatus.progress && (
+            {generationStatus.progress !== undefined && (
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                 {generationStatus.progress}%
               </Typography>
@@ -98,10 +95,9 @@ export const TimetableGeneration: React.FC = () => {
           </Box>
         )}
 
-        {/* Results or Errors */}
         {generationStatus.status === 'completed' && (
           <Alert severity="success" sx={{ mt: 2 }}>
-            Timetable generated successfully
+            Timetable generated successfully.
           </Alert>
         )}
 
@@ -111,7 +107,6 @@ export const TimetableGeneration: React.FC = () => {
           </Alert>
         )}
 
-        {/* Validation Issues */}
         {validationIssues.length > 0 && (
           <Box sx={{ mt: 3 }}>
             <Typography variant="h6" gutterBottom>
@@ -121,16 +116,9 @@ export const TimetableGeneration: React.FC = () => {
               {validationIssues.map((issue: Issue, index: number) => (
                 <ListItem key={issue.id || index}>
                   <ListItemIcon>
-                    {issue.severity === 'error' ? (
-                      <WarningIcon color="error" />
-                    ) : (
-                      <WarningIcon color="warning" />
-                    )}
+                    {issue.severity === 'error' ? <WarningIcon color="error" /> : <WarningIcon color="warning" />}
                   </ListItemIcon>
-                  <ListItemText
-                    primary={issue.message}
-                    secondary={`Severity: ${issue.severity}`}
-                  />
+                  <ListItemText primary={issue.message} secondary={`Severity: ${issue.severity}`} />
                 </ListItem>
               ))}
             </List>
@@ -138,7 +126,6 @@ export const TimetableGeneration: React.FC = () => {
         )}
       </Paper>
 
-      {/* Generation Statistics */}
       {generationStatus.stats && (
         <Paper sx={{ p: 3 }}>
           <Typography variant="h6" gutterBottom>
@@ -167,13 +154,11 @@ export const TimetableGeneration: React.FC = () => {
         </Paper>
       )}
 
-      {/* Confirmation Dialog */}
       <Dialog open={confirmDialog} onClose={() => setConfirmDialog(false)}>
         <DialogTitle>Warning: Validation Issues</DialogTitle>
         <DialogContent>
           <Typography>
-            There are validation errors that might affect the timetable generation.
-            Are you sure you want to proceed?
+            There are validation errors that might affect the timetable generation. Are you sure you want to proceed?
           </Typography>
         </DialogContent>
         <DialogActions>

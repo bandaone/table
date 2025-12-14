@@ -31,19 +31,17 @@ export const GlobalTimetablePage: React.FC = () => {
     <DashboardLayout title="Global Timetable">
       <TimetableGeneration />
       {events.length > 0 && (
-        <>
-          <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handlePublish}
-            >
-              Publish Timetable
-            </Button>
-          </Box>
-          <TimetableView events={events} />
-        </>
+        <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handlePublish}
+          >
+            Publish Timetable
+          </Button>
+        </Box>
       )}
+      <TimetableView events={events} />
     </DashboardLayout>
   );
 };

@@ -30,35 +30,52 @@ export interface Issue {
 export interface Department {
   code: string;
   name: string;
+  // backend snake_case (converted to camel via convertSnakeToCamel at runtime)
   validation_status?: 'valid' | 'warning' | 'error';
   issues_count?: number;
   courses_count?: number;
   groups_count?: number;
   lecturers_count?: number;
+  // camelCase aliases used in UI after conversion
+  validationStatus?: 'valid' | 'warning' | 'error';
+  issuesCount?: number;
+  coursesCount?: number;
+  groupsCount?: number;
+  lecturersCount?: number;
 }
 
 export interface Course {
-  id: number;  // Changed from optional to required for TimetableEvent usage
+  id: number;
   code: string;
   name: string;
   department: string;
-  weekly_hours: number;
-  has_lab: boolean;
+  // snake_case from backend (converted to camel at runtime); keep both for UI safety
+  weekly_hours?: number;
+  has_lab?: boolean;
   lab_weekly_hours?: number;
+  lab_weekly_sessions?: number;
+  term?: number; // 1 or 2, optional for legacy/all-year courses
+  // camelCase aliases used by UI after conversion
+  weeklyHours?: number;
+  hasLab?: boolean;
+  labWeeklyHours?: number;
+  labWeeklySessions?: number;
   lecturers: number[];
   groups: number[];
   requirements?: {
-    equipment: string[];
-    room_type: string;
-    capacity: number;
+    equipment?: string[];
+    room_type?: string;
+    capacity?: number;
+    furniture_type?: string;
   };
 }
 
 export interface Group {
-  id: number;  // Changed from optional to required for TimetableEvent usage
+  id: number;
   name: string;
   department: string;
-  capacity: number;
+  capacity?: number; // UI term
+  size?: number;     // backend term
   courses: number[];
 }
 
@@ -88,8 +105,10 @@ export interface Room {
   id: number;  // Changed from optional to required for TimetableEvent usage
   name: string;
   capacity: number;
-  type: 'classroom' | 'lab' | 'special';
-  equipment: string[];
+  building?: string | null;
+  furnitureType?: string | null;
+  equipment?: string[] | string | null;
+  availability?: Record<string, string[][]> | null;
 }
 
 export interface DepartmentStats {

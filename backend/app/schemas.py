@@ -13,7 +13,9 @@ class RoomBase(BaseModel):
     building: Optional[str] = None
     furniture_type: Optional[str] = None
     equipment: Optional[List[str]] = None
-    availability: Optional[Dict[str, List[List[str]]]] = None
+    # Accept any shape for availability to avoid strict 422 errors from CSV/Excel imports
+    availability: Optional[Any] = None
+    room_type: str = "lecture"  # 'lecture', 'lab', 'virtual'
 
 class RoomCreate(RoomBase):
     pass
@@ -69,6 +71,10 @@ class Course(CourseBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
+class CourseOut(Course):
+    lecturer_ids: List[int] = []
+    group_ids: List[int] = []
+
 # -----------------
 # Student Groups
 # -----------------
@@ -106,6 +112,14 @@ class LecturerCreate(LecturerBase):
 class Lecturer(LecturerBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+# -----------------
+# Bulk Results
+# -----------------
+class BulkResult(BaseModel):
+    status: str
+    name: Optional[str] = None
+    error: Optional[str] = None
 
 # -----------------
 # Lecturer Email Update

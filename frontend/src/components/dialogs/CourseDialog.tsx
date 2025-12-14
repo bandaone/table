@@ -39,21 +39,53 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
   department,
 }) => {
   const { control, handleSubmit, watch, formState: { errors } } = useForm<Course>({
-    defaultValues: course || {
-      code: '',
-      name: '',
-      department: department,
-      weekly_hours: 0,
-      has_lab: false,
-      lab_weekly_hours: 0,
-      lecturers: [],
-      groups: [],
-      requirements: {
-        equipment: [],
-        room_type: 'classroom',
-        capacity: 0,
-      },
-    },
+    defaultValues: course
+      ? {
+          code: (course as any).code ?? '',
+          name: (course as any).name ?? '',
+          department: (course as any).department ?? department,
+          weekly_hours: (course as any).weekly_hours ?? (course as any).weeklyHours ?? 0,
+          has_lab: (course as any).has_lab ?? (course as any).hasLab ?? false,
+          lab_weekly_hours:
+            (course as any).lab_weekly_hours ??
+            (course as any).labWeeklyHours ??
+            (course as any).lab_weekly_sessions ??
+            (course as any).labWeeklySessions ?? 0,
+          lecturers: Array.isArray((course as any).lecturers)
+            ? (course as any).lecturers
+            : Array.isArray((course as any).lecturerIds)
+            ? (course as any).lecturerIds
+            : Array.isArray((course as any).lecturer_ids)
+            ? (course as any).lecturer_ids
+            : [],
+          groups: Array.isArray((course as any).groups)
+            ? (course as any).groups
+            : Array.isArray((course as any).groupIds)
+            ? (course as any).groupIds
+            : Array.isArray((course as any).group_ids)
+            ? (course as any).group_ids
+            : [],
+          requirements: (course as any).requirements ?? {
+            equipment: [],
+            room_type: 'classroom',
+            capacity: 0,
+          },
+        } as unknown as Course
+      : {
+          code: '',
+          name: '',
+          department: department,
+          weekly_hours: 0,
+          has_lab: false,
+          lab_weekly_hours: 0,
+          lecturers: [],
+          groups: [],
+          requirements: {
+            equipment: [],
+            room_type: 'classroom',
+            capacity: 0,
+          },
+        },
   });
 
   const has_lab = watch('has_lab');
@@ -146,12 +178,12 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
             <Controller
               name="lecturers"
               control={control}
-              rules={{ required: 'At least one lecturer required' }}
               render={({ field }) => (
                 <FormControl fullWidth error={!!errors.lecturers}>
                   <InputLabel>Lecturers</InputLabel>
                   <Select
                     {...field}
+                    value={Array.isArray(field.value) ? field.value : []}
                     multiple
                     renderValue={(selected: number[]) => (
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
@@ -185,6 +217,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
                   <InputLabel>Groups</InputLabel>
                   <Select
                     {...field}
+                    value={Array.isArray(field.value) ? field.value : []}
                     multiple
                     renderValue={(selected: number[]) => (
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>

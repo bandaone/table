@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Grid,
   Paper,
@@ -17,9 +17,10 @@ import {
   Schedule,
   School,
   CheckCircle,
+  People,
 } from '@mui/icons-material';
 import { DashboardLayout } from '../../components/DashboardLayout';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '../../services/apiService';
 import { GlobalStats, Issue, Department } from '../../types';
 
@@ -32,6 +33,7 @@ const defaultGlobalStats: GlobalStats = {
 };
 
 export const CoordinatorDashboard: React.FC = () => {
+  const queryClient = useQueryClient();
   const { data: globalStats = defaultGlobalStats } = useQuery<GlobalStats>({
     queryKey: ['globalStats'],
     queryFn: () => apiService.stats.getGlobal(),
@@ -47,6 +49,20 @@ export const CoordinatorDashboard: React.FC = () => {
     queryFn: () => apiService.departments.getAll(),
   });
 
+  const { data: rooms = [] } = useQuery<any[]>({
+    queryKey: ['rooms'],
+    queryFn: () => apiService.rooms.getAll(),
+  });
+
+  useEffect(() => {
+    const onImported = () => {
+      queryClient.invalidateQueries({ queryKey: ['rooms'] });
+      queryClient.invalidateQueries({ queryKey: ['globalStats'] });
+    };
+    window.addEventListener('rooms-imported', onImported as EventListener);
+    return () => window.removeEventListener('rooms-imported', onImported as EventListener);
+  }, [queryClient]);
+
   const safeDepartments = departments || [];
   const safeIssues = issues || [];
   const safeGlobalStats = globalStats || defaultGlobalStats;
@@ -60,7 +76,7 @@ export const CoordinatorDashboard: React.FC = () => {
             <Typography variant="h6" gutterBottom>
               Total Rooms
             </Typography>
-            <Typography variant="h4">{safeGlobalStats.roomsCount}</Typography>
+            <Typography variant="h4">{(rooms && rooms.length) || safeGlobalStats.roomsCount}</Typography>
             <Button variant="text" startIcon={<Room />} href="/coordinator/resources">
               Manage Resources
             </Button>
@@ -108,6 +124,21 @@ export const CoordinatorDashboard: React.FC = () => {
           </Paper>
         </Grid>
 
+        {/* User Management */}
+        <Grid item xs={12} md={3}>
+          <Paper sx={{ p: 2 }}>
+            <Typography variant="h6" gutterBottom>
+              User Management
+            </Typography>
+            <Typography variant="body2" color="textSecondary">
+              Manage system users
+            </Typography>
+            <Button variant="text" startIcon={<People />} href="/coordinator/users" sx={{ mt: 1 }}>
+              Manage Users
+            </Button>
+          </Paper>
+        </Grid>
+
         {/* Department Status */}
         <Grid item xs={12}>
           <Paper sx={{ p: 2 }}>
@@ -118,15 +149,15 @@ export const CoordinatorDashboard: React.FC = () => {
               {safeDepartments.map((dept: Department) => (
                 <ListItem key={dept.code}>
                   <ListItemIcon>
-                    {dept.validation_status === 'valid' ? (
+                    {dept.validationStatus === 'valid' ? (
                       <CheckCircle color="success" />
                     ) : (
-                      <Warning color={dept.validation_status === 'warning' ? 'warning' : 'error'} />
+                      <Warning color={dept.validationStatus === 'warning' ? 'warning' : 'error'} />
                     )}
                   </ListItemIcon>
                   <ListItemText
                     primary={`${dept.code} - ${dept.name}`}
-                    secondary={`Issues: ${dept.issues_count || 0} | Courses: ${dept.courses_count || 0}`}
+                    secondary={`Issues: ${dept.issuesCount || 0} | Courses: ${dept.coursesCount || 0}`}
                   />
                 </ListItem>
               ))}

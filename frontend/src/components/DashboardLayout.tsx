@@ -46,6 +46,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
 
   const menuItems = user?.role === 'coordinator' ? [
     { text: 'Dashboard', icon: <Dashboard />, path: '/coordinator/dashboard' },
+    { text: 'Departments', icon: <School />, path: '/coordinator/departments' },
     { text: 'Resources', icon: <Room />, path: '/coordinator/resources' },
     { text: 'Issues', icon: <Warning />, path: '/coordinator/issues' },
     { text: 'Timetable', icon: <Schedule />, path: '/coordinator/timetable' },
@@ -54,6 +55,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
     { text: 'Courses', icon: <School />, path: '/hod/courses' },
     { text: 'Groups', icon: <Group />, path: '/hod/groups' },
     { text: 'Lecturers', icon: <Person />, path: '/hod/lecturers' },
+    { text: 'Bulk Import', icon: <School />, path: '/hod/bulk-import' },
     { text: 'Issues', icon: <Warning />, path: '/hod/issues' },
     { text: 'Timetable', icon: <Schedule />, path: '/hod/timetable' },
   ];

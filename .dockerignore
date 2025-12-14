@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+node_modules
+frontend/node_modules
+**/__pycache__
+**/*.pyc
+frontend/dist
+npm-debug.log
+yarn-error.log
+.env

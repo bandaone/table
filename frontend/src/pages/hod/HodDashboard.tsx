@@ -12,7 +12,6 @@ import {
 } from '@mui/material';
 import {
   Warning,
-  CheckCircle,
   School,
   Group,
   Person,
@@ -21,7 +20,7 @@ import { DashboardLayout } from '../../components/DashboardLayout';
 import { useQuery } from '@tanstack/react-query';
 import { apiService } from '../../services/apiService';
 import { useAuthStore } from '../../stores/authStore';
-import { DepartmentStats, Issue } from '../../types';
+import { DepartmentStats } from '../../types';
 
 const Grid = MuiGrid;
 
@@ -42,12 +41,15 @@ export const HodDashboard: React.FC = () => {
     initialData: defaultStats,
   });
 
-  const { data: issues } = useQuery({
+  const { data: validation = { status: 'valid', issues: [] as string[] } } = useQuery<{ status: string; issues: string[] }>({
     queryKey: ['departmentIssues', user?.department],
     queryFn: () => apiService.departments.validate(user?.department || ''),
     enabled: !!user?.department,
-    initialData: [],
+    initialData: { status: 'valid', issues: [] as string[] },
   });
+  const departmentIssues = Array.isArray((validation as any)?.issues)
+    ? (validation as any).issues as string[]
+    : [];
 
   return (
     <DashboardLayout title={`${user?.department} Department Dashboard`}>
@@ -112,22 +114,15 @@ export const HodDashboard: React.FC = () => {
               Department Issues
             </Typography>
             <List>
-              {(issues || []).map((issue: Issue) => (
-                <ListItem key={issue.id}>
+              {departmentIssues.map((message, index) => (
+                <ListItem key={index}>
                   <ListItemIcon>
-                    {issue.severity === 'error' ? (
-                      <Warning color="error" />
-                    ) : (
-                      <CheckCircle color="warning" />
-                    )}
+                    <Warning color="warning" />
                   </ListItemIcon>
-                  <ListItemText
-                    primary={issue.message}
-                    secondary={`Status: ${issue.status}`}
-                  />
+                  <ListItemText primary={message} />
                 </ListItem>
               ))}
-              {(issues || []).length === 0 && (
+              {departmentIssues.length === 0 && (
                 <ListItem>
                   <ListItemText primary="No current issues" />
                 </ListItem>

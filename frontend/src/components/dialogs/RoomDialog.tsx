@@ -26,8 +26,8 @@ export const RoomDialog: React.FC<RoomDialogProps> = ({ open, onClose, onSave, r
   const { control, handleSubmit, formState: { errors } } = useForm<Room>({
     defaultValues: room || {
       name: '',
-      type: 'classroom',
       capacity: 0,
+      furnitureType: 'CLASSROOM',
       equipment: [],
     },
   });
@@ -67,16 +67,20 @@ export const RoomDialog: React.FC<RoomDialogProps> = ({ open, onClose, onSave, r
               )}
             />
             <Controller
-              name="type"
+              name="furnitureType"
               control={control}
               rules={{ required: 'Room type is required' }}
               render={({ field }) => (
-                <FormControl fullWidth error={!!errors.type}>
+                <FormControl fullWidth error={!!errors.furnitureType}>
                   <InputLabel>Type</InputLabel>
-                  <Select {...field} label="Type">
-                    <MenuItem value="classroom">Classroom</MenuItem>
-                    <MenuItem value="lab">Laboratory</MenuItem>
-                    <MenuItem value="special">Special</MenuItem>
+                  <Select
+                    {...field}
+                    label="Type"
+                    value={field.value ?? 'CLASSROOM'}
+                  >
+                    <MenuItem value="CLASSROOM">Classroom</MenuItem>
+                    <MenuItem value="LAB">Laboratory</MenuItem>
+                    <MenuItem value="SPECIAL">Special</MenuItem>
                   </Select>
                 </FormControl>
               )}
@@ -105,7 +109,7 @@ export const RoomDialog: React.FC<RoomDialogProps> = ({ open, onClose, onSave, r
                   {...field}
                   label="Equipment (comma-separated)"
                   fullWidth
-                  value={Array.isArray(field.value) ? field.value.join(', ') : field.value}
+                  value={Array.isArray(field.value) ? field.value.join(', ') : (field.value ?? '')}
                 />
               )}
             />

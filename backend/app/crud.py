@@ -1,6 +1,7 @@
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from . import models, schemas
 
 def get_departments(db: Session) -> List[str]:
@@ -82,13 +83,18 @@ def _norm_requirements(req: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]
 
 
 def _norm_room_payload(data: schemas.RoomCreate) -> Dict[str, Any]:
+    # Normalize availability: if a string was provided from CSV, ignore it for now
+    avail = data.availability
+    if isinstance(avail, str):
+        avail = None
     return {
         "name": data.name,
         "capacity": data.capacity,
         "building": data.building,
         "furniture_type": _upper_or_none(data.furniture_type),
         "equipment": _upper_list(data.equipment),
-        "availability": data.availability,
+        "availability": avail,
+        "room_type": getattr(data, "room_type", "lecture") or "lecture",
     }
 
 
@@ -226,8 +232,11 @@ def delete_group(db: Session, group_id: int) -> None:
     db.commit()
 
 
-def get_groups(db: Session) -> List[models.StudentGroup]:
-    return db.query(models.StudentGroup).all()
+def get_groups(db: Session, department: Optional[str] = None) -> List[models.StudentGroup]:
+    q = db.query(models.StudentGroup)
+    if department:
+        q = q.filter(models.StudentGroup.department == department.upper())
+    return q.all()
 
 # -------------------------
 # Lecturers
@@ -266,8 +275,11 @@ def delete_lecturer(db: Session, lecturer_id: int) -> None:
     db.commit()
 
 
-def get_lecturers(db: Session) -> List[models.Lecturer]:
-    return db.query(models.Lecturer).all()
+def get_lecturers(db: Session, department: Optional[str] = None) -> List[models.Lecturer]:
+    q = db.query(models.Lecturer)
+    if department:
+        q = q.filter(models.Lecturer.department == department.upper())
+    return q.all()
 
 # -------------------------
 # Courses
@@ -313,7 +325,13 @@ def create_course(db: Session, data: schemas.CourseCreate) -> models.Course:
     if data.lecturer_ids:
         obj.lecturers = db.query(models.Lecturer).filter(models.Lecturer.id.in_(data.lecturer_ids)).all()
     db.add(obj)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as e:
+        db.rollback()
+        # Likely duplicate course code unique constraint
+        msg = str(e.orig) if hasattr(e, 'orig') else str(e)
+        raise ValueError(f"Failed to create course: {msg}")
     db.refresh(obj)
     return obj
 
@@ -370,8 +388,11 @@ def delete_course(db: Session, course_id: int) -> None:
     db.commit()
 
 
-def get_courses(db: Session) -> List[models.Course]:
-    return db.query(models.Course).all()
+def get_courses(db: Session, department: Optional[str] = None) -> List[models.Course]:
+    q = db.query(models.Course)
+    if department:
+        q = q.filter(models.Course.department == department.upper())
+    return q.all()
 
 def get_departments(db: Session) -> List[str]:
     q1 = db.query(models.StudentGroup.department).filter(models.StudentGroup.department.isnot(None))

@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:15
+    platform: linux/amd64
     container_name: timetable_db
     restart: unless-stopped
     env_file:
@@ -19,6 +20,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args: {}
+    platform: linux/amd64
     container_name: timetable_app
     restart: unless-stopped
     depends_on:
@@ -29,7 +32,8 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Mount alembic for development, can be removed in pure production
+      # Mount backend code for development hot reload
+      - ./backend/app:/app/app
       - ./backend/alembic:/app/alembic
     command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
 

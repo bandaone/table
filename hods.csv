@@ -1,7 +1,8 @@
-username,department,password
-hod_cee,CEE,cee4321
-hod_mec,MEC,mec4321
-hod_eee,EEE,eee4321
-hod_gee,GEE,gee4321
-hod_gen,GEN,gen4321
-hod_aen,AEN,aen4321
+username,department,password,role
+hod_cee,CEE,cee4321,hod
+hod_mec,MEC,mec4321,hod
+hod_eee,EEE,eee4321,hod
+hod_gee,GEE,gee4321,hod
+hod_gen,GEN,gen4321,hod
+hod_aen,AEN,aen4321,hod
+admin,,admin4321,coordinator

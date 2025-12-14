@@ -1,26 +1,43 @@
-# Stage 1: Build the frontend
-FROM node:18-alpine AS frontend-builder
+# Stage 1: Build the frontend (use glibc image to avoid rollup musl binary issues)
+FROM node:18-bullseye-slim AS frontend-builder
 
 WORKDIR /app/frontend
 
-# Copy package files and install dependencies
-COPY frontend/package.json frontend/package-lock.json* ./
+# Copy package.json only (ignore lock file to avoid platform mismatch)
+COPY frontend/package.json ./
+
+# Fresh install for Linux glibc platform
 RUN npm install
 
 # Copy the rest of the frontend source code
 COPY frontend/ .
 
-# Build the static files
-RUN npm run build
+# Remove any Windows-specific binaries and reinstall for Linux
+RUN rm -rf node_modules package-lock.json \
+    && npm install \
+    && npm run build
 
 # Stage 2: Build the backend and serve the frontend
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install backend dependencies
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Configure pip for better network resilience
+RUN pip config set global.timeout 1000 \
+    && pip config set global.retries 10
+
+# Install backend dependencies in smaller chunks for better reliability
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --default-timeout=1000 pip setuptools wheel
+RUN pip install --no-cache-dir --default-timeout=1000 pandas numpy
+RUN pip install --no-cache-dir --default-timeout=1000 fastapi uvicorn sqlalchemy psycopg2-binary
+RUN pip install --no-cache-dir --default-timeout=1000 -r requirements.txt
 
 # Copy the backend application code
 COPY backend/ .

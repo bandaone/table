@@ -8,8 +8,11 @@ import { LecturersPage } from '../pages/department/LecturersPage';
 import { IssuesPage } from '../pages/department/IssuesPage';
 import { TimetablePage } from '../pages/timetable/TimetablePage';
 import { ResourcesPage } from '../pages/coordinator/ResourcesPage';
+import { DepartmentsPage } from '../pages/coordinator/DepartmentsPage';
 import { GlobalIssuesPage } from '../pages/coordinator/GlobalIssuesPage';
 import { GlobalTimetablePage } from '../pages/coordinator/GlobalTimetablePage';
+import { UserManagementPage } from '../pages/coordinator/UserManagementPage';
+import { BulkDataEntryPage } from '../pages/hod/BulkDataEntryPage';
 import { useAuthStore } from '../stores/authStore';
 
 const PrivateRoute = ({ children, roles }: { children: React.ReactNode; roles?: string[] }) => {
@@ -44,6 +47,7 @@ export const AppRouter = () => {
                 <Route path="lecturers" element={<LecturersPage />} />
                 <Route path="issues" element={<IssuesPage />} />
                 <Route path="timetable" element={<TimetablePage />} />
+                <Route path="bulk-import" element={<BulkDataEntryPage />} />
                 <Route path="*" element={<Navigate to="dashboard" />} />
               </Routes>
             </PrivateRoute>
@@ -58,8 +62,10 @@ export const AppRouter = () => {
               <Routes>
                 <Route path="dashboard" element={<CoordinatorDashboard />} />
                 <Route path="resources" element={<ResourcesPage />} />
+                <Route path="departments" element={<DepartmentsPage />} />
                 <Route path="issues" element={<GlobalIssuesPage />} />
                 <Route path="timetable" element={<GlobalTimetablePage />} />
+                <Route path="users" element={<UserManagementPage />} />
                 <Route path="*" element={<Navigate to="dashboard" />} />
               </Routes>
             </PrivateRoute>

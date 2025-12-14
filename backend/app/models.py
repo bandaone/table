@@ -26,6 +26,7 @@ class Room(Base):
     furniture_type = Column(String, nullable=True)
     equipment = Column(JSON, nullable=True)  # e.g., ["projector", "lab"]
     availability = Column(JSON, nullable=True)  # e.g., {"Mon": [["08:00","17:00"]], ...}
+    room_type = Column(String, nullable=False, default="lecture")  # 'lecture', 'lab', 'virtual'
 
     events = relationship("TimetableEvent", back_populates="room")
 

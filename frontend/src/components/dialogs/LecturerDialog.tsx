@@ -63,11 +63,16 @@ export const LecturerDialog: React.FC<LecturerDialogProps> = ({ open, onClose, o
             <Controller
               name="email"
               control={control}
-              rules={{ required: 'Email is required', pattern: { value: /\S+@\S+\.\S+/, message: 'Invalid email address' } }}
+              rules={{ 
+                pattern: { 
+                  value: /\S+@\S+\.\S+/, 
+                  message: 'Invalid email address format' 
+                }
+              }}
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Email Address"
+                  label="Email Address (Optional)"
                   type="email"
                   fullWidth
                   error={!!errors.email}

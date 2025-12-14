@@ -21,12 +21,18 @@ interface GroupDialogProps {
 
 export const GroupDialog: React.FC<GroupDialogProps> = ({ open, onClose, onSave, group, department }) => {
   const { control, handleSubmit, formState: { errors } } = useForm<Group>({
-    defaultValues: group || {
-      name: '',
-      capacity: 0,
-      department: department,
-      courses: [],
-    },
+    defaultValues: group
+      ? {
+          ...(group as any),
+          capacity: ((group as any).capacity ?? (group as any).size) || 0,
+          department: (group as any).department ?? department,
+        } as unknown as Group
+      : {
+          name: '',
+          capacity: 0,
+          department: department,
+          courses: [],
+        },
   });
 
   const onSubmit = async (data: Group) => {

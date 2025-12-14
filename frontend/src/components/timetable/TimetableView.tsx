@@ -12,20 +12,21 @@ import {
   Chip,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { apiService } from '../../services/api';
+import { apiService } from '../../services/apiService';
 
 // Generate time slots based on backend configuration
+const pad = (n: number) => n.toString().padStart(2, '0');
 const generateTimeSlots = () => {
-  const slots = [];
-  let currentTime = new Date();
-  currentTime.setHours(8, 0, 0); // day_start from config
+  const slots: string[] = [];
+  const currentTime = new Date();
+  currentTime.setHours(8, 0, 0, 0); // day_start from config
   const endTime = new Date();
-  endTime.setHours(17, 0, 0);   // day_end from config
+  endTime.setHours(17, 0, 0, 0);   // day_end from config
   
   while (currentTime < endTime) {
-    const start = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const start = `${pad(currentTime.getHours())}:${pad(currentTime.getMinutes())}`;
     currentTime.setMinutes(currentTime.getMinutes() + 60); // slot_minutes from config
-    const end = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const end = `${pad(currentTime.getHours())}:${pad(currentTime.getMinutes())}`;
     slots.push(`${start} - ${end}`);
   }
   return slots;
@@ -91,13 +92,14 @@ export const TimetableView: React.FC<TimetableViewProps> = ({ department, events
   const { data: fetchedEvents, isLoading } = useQuery({
     queryKey: ['timetable', department],
     queryFn: async () => {
-      const response = await apiService.timetable.getDepartment(department || '');
-      return response.data.data as TimetableEvent[];
+      const result = await apiService.timetable.getDepartment(department || '');
+      const events = (result as any)?.events ?? result;
+      return (events || []) as TimetableEvent[];
     },
     enabled: !!department && !initialEvents,
   });
 
-  const events = initialEvents || fetchedEvents;
+  const events = initialEvents || fetchedEvents || [];
 
   if (isLoading) {
     return <Typography>Loading timetable...</Typography>;
@@ -123,10 +125,12 @@ export const TimetableView: React.FC<TimetableViewProps> = ({ department, events
                 {timeSlot}
               </TableCell>
               {days.map((day) => {
-                const event = events?.find(
-                  (e) => e.day === day && 
-                        e.start === timeSlot.split(' - ')[0]
-                );
+                const slotStart = timeSlot.split(' - ')[0];
+                const event = events?.find((e: any) => {
+                  const eStart = e?.start ? String(e.start).slice(0, 5) : '';
+                  const eDay = e?.day;
+                  return eDay === day && eStart === slotStart;
+                });
                 return (
                   <TableCell key={`${day}-${timeSlot}`} sx={{ p: 1 }}>
                     {event ? <CourseCell event={event} /> : null}

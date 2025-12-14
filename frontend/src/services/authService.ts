@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { api } from './apiService';
 
 export interface LoginCredentials {
@@ -24,7 +23,7 @@ const login = async (credentials: LoginCredentials): Promise<AuthResponse> => {
   formData.append('username', credentials.username);
   formData.append('password', credentials.password);
 
-  const response = await api.post<AuthResponse>('/api/auth/login', formData, {
+  const response = await api.post<AuthResponse>('/auth/login', formData, {
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
@@ -41,7 +40,7 @@ const login = async (credentials: LoginCredentials): Promise<AuthResponse> => {
 const logout = () => {
   localStorage.removeItem('user');
   localStorage.removeItem('token');
-  delete axios.defaults.headers.common['Authorization'];
+  delete api.defaults.headers.common['Authorization'];
 };
 
 const getCurrentUser = (): User | null => {
@@ -53,10 +52,10 @@ const getCurrentUser = (): User | null => {
 };
 
 const setupAxiosInterceptors = () => {
-    const token = localStorage.getItem('token');
-    if (token) {
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    }
+  const token = localStorage.getItem('token');
+  if (token) {
+    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  }
 };
 
 export const authService = {

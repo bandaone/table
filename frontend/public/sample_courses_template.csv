@@ -1,0 +1,5 @@
+course_code,course_title,weekly_hours,has_lab,lab_weekly_sessions,shared_departments,shared_years
+ENG 3101,Engineering Mathematics III,4,false,0,,
+ENG 3102,Engineering Physics,3,true,1,,
+ENG 4101,Senior Design Project,2,true,3,,
+ENG 4102,Professional Practice,1,false,0,,

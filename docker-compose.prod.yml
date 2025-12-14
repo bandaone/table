@@ -17,7 +17,7 @@ services:
 
   app:
     # This is the key change: pull the pre-built image from GHCR
-    image: ghcr.io/YOUR_USERNAME/YOUR_REPOSITORY_NAME:latest
+    image: ghcr.io/bandaone/table:latest
     container_name: timetable_app
     restart: unless-stopped
     depends_on:
